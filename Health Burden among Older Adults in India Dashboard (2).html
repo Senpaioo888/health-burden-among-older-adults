@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Health Burden among Older Adults in India Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#161616;--muted:#525252;--blue:#0f62fe;--teal:#009d9a;--purple:#8a3ffc;--orange:#ff832b;--red:#da1e28;--green:#198038;--border:#e0e0e0;--grid:#eee;--head:#262626;--field:#fff;--fborder:#8d8d8d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#262626;--ink:#f4f4f4;--muted:#c6c6c6;--blue:#78a9ff;--teal:#08bdba;--purple:#be95ff;--red:#fa4d56;--green:#42be65;--border:#393939;--grid:#393939;--head:#000;--field:#393939;--fborder:#6f6f6f}}
+:root[data-theme="dark"]{--bg:#161616;--card:#262626;--ink:#f4f4f4;--muted:#c6c6c6;--blue:#78a9ff;--teal:#08bdba;--purple:#be95ff;--red:#fa4d56;--green:#42be65;--border:#393939;--grid:#393939;--head:#000;--field:#393939;--fborder:#6f6f6f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--head);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;font-weight:600;margin:0}header span{font-size:12px;color:#c6c6c6}
+main{padding:20px 24px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.kpi{grid-column:span 2;background:var(--card);border-top:3px solid var(--blue);padding:14px 16px;border-radius:2px}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:26px;font-weight:600;margin-top:6px}
+.card{background:var(--card);padding:16px;border-radius:2px;border:1px solid var(--border)}
+.card h2{font-size:14px;font-weight:600;margin:0 0 4px}.card p{font-size:12px;color:var(--muted);margin:0 0 10px}
+.w8{grid-column:span 8}.w4{grid-column:span 4}.w6{grid-column:span 6}.w12{grid-column:span 12}
+.chart{position:relative;height:280px}
+.filters{display:flex;gap:10px;align-items:center;font-size:13px;flex-wrap:wrap}
+select,button{padding:6px 8px;border:1px solid var(--fborder);background:var(--field);color:var(--ink);font-size:13px;font-family:inherit}
+button{cursor:pointer;font-size:12px;padding:6px 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{color:var(--muted);font-weight:600;font-size:12px}
+ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+.note{font-size:11px;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+@media(max-width:900px){.kpi{grid-column:span 6}.w8,.w4,.w6{grid-column:span 12}}
+</style></head><body>
+<header><h1>Health Burden among Older Adults in India Dashboard</h1><span>Source: PMC12337515, Table 2 · Indians aged 60+, n = 21,925 · 2011–12</span></header>
+<main>
+<div class="card w12" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:12px;flex-wrap:wrap">
+  <div class="filters">Filter group:
+    <select id="grpSel"><option value="">All groups</option></select>
+    Measure:
+    <select id="metSel"></select>
+    <button id="theme">Toggle theme</button>
+  </div>
+  <div style="font-size:12px;color:var(--muted)" id="filterNote"></div>
+</div>
+
+<div class="kpi"><div class="l"></div><div class="v"></div></div>
+<div class="kpi"><div class="l"></div><div class="v"></div></div>
+<div class="kpi"><div class="l"></div><div class="v"></div></div>
+<div class="kpi"><div class="l"></div><div class="v"></div></div>
+<div class="kpi"><div class="l"></div><div class="v"></div></div>
+<div class="kpi"><div class="l"></div><div class="v"></div></div>
+
+<div class="card w8"><h2 id="tMain">How common is each condition?</h2><p><span class="dot" style="background:var(--blue)"></span>Non-communicable <span class="dot" style="background:var(--purple);margin-left:10px"></span>Sensory/Neuro/Mental <span class="dot" style="background:var(--orange);margin-left:10px"></span>Infectious</p><div class="chart"><canvas id="cMain"></canvas></div></div>
+<div class="card w4"><h2>Disease groups compared</h2><p>Combined prevalence of each group (%)</p><div class="chart"><canvas id="cGrp"></canvas></div></div>
+
+<div class="card w6"><h2>Precision of each estimate (95% CI)</h2><p>Bars span the lower to upper bound (%); narrow means precise</p><div class="chart" style="height:340px"><canvas id="cCI"></canvas></div></div>
+<div class="card w6"><h2>Share of all reported conditions</h2><p>Weighted prevalence as a share of the total; people with several conditions count more than once</p><div class="chart" style="height:340px"><canvas id="cShare"></canvas></div></div>
+
+<div class="card w4"><h2>Living with more than one condition</h2><p>Comorbidity among older adults (%)</p><div class="chart"><canvas id="cCom"></canvas></div></div>
+<div class="card w4"><h2>Number of older adults affected</h2><p>People reporting each condition (sample)</p><div class="chart"><canvas id="cN"></canvas></div></div>
+<div class="card w4"><h2>How many times more common than TB?</h2><p>Prevalence relative to tuberculosis (0.9%)</p><div class="chart"><canvas id="cTB"></canvas></div></div>
+
+<div class="card w12"><h2>Condition profile</h2><p>All conditions in the selected group, sorted by weighted prevalence</p><div class="scroll"><table id="tbl"></table></div>
+<div class="note">Per 1,000 is a raw sample count; % is population-weighted, so the two can differ slightly. Charts use the weighted %. Group and “share” figures sum conditions, so overlapping cases are counted more than once. Group and comorbidity charts do not change with the filter.</div></div>
+
+<div class="card w6"><h2>Key insights</h2><ul>
+<li>Blood pressure (11.4%) is the most common condition, followed by diabetes (6.6%), cataract (5.8%) and asthma (4.7%).</li>
+<li>Non-communicable diseases carry most of the burden; TB (0.9%) and leprosy (0.2%) are small by comparison.</li>
+<li>About 6.9% of older adults (1,601 people) live with more than one condition.</li>
+<li>Blood pressure, diabetes and heart morbidity together affect about 4,997 sampled adults.</li></ul></div>
+<div class="card w6"><h2>Limitations and next steps</h2><ul>
+<li>Only people aged 60+ are covered, and the data is from 2011–12, so current prevalence is likely different.</li>
+<li>Conditions were self-reported, so undiagnosed cases are likely missed.</li>
+<li>No state, gender or urban/rural split, so regional comparison is not possible.</li>
+<li>Screen early for BP and blood sugar, plan integrated care, protect vision, and refresh the data with newer surveys such as LASI.</li></ul></div>
+</main>
+<script>
+const D=[
+ ['Blood Pressure','Non-communicable',2734,19191,125,11.4,10.9,12.0],
+ ['Diabetes','Non-communicable',1591,20334,73,6.6,6.3,7.1],
+ ['Cataract','Sensory/Neuro/Mental',1223,20702,56,5.8,5.3,6.4],
+ ['Asthma','Non-communicable',957,20968,44,4.7,4.2,5.2],
+ ['Heart Morbidity','Non-communicable',672,21253,31,2.8,2.5,3.0],
+ ['Tuberculosis','Infectious',164,21761,7,0.9,0.7,1.1],
+ ['Mental Illness','Sensory/Neuro/Mental',112,21813,5,0.6,0.5,0.8],
+ ['Epilepsy','Sensory/Neuro/Mental',89,21836,4,0.4,0.3,0.5],
+ ['Cancer','Non-communicable',52,21873,2,0.2,0.2,0.3],
+ ['Leprosy','Infectious',33,21892,2,0.2,0.1,0.2]
+].map(r=>({n:r[0],g:r[1],w:r[2],wo:r[3],k:r[4],p:r[5],lo:r[6],hi:r[7]}));
+const GROUPS=['Non-communicable','Sensory/Neuro/Mental','Infectious'];
+const MET={p:{l:'Prevalence (% weighted)',f:v=>v+'%',t:'How common is each condition?'},k:{l:'Cases per 1,000 (raw sample)',f:v=>v,t:'Cases per 1,000 older adults'},w:{l:'People in sample',f:v=>v.toLocaleString('en-US'),t:'Older adults reporting each condition'}};
+const $=id=>document.getElementById(id),grpSel=$('grpSel'),metSel=$('metSel'),kp=[...document.querySelectorAll('.kpi')];
+GROUPS.forEach(g=>grpSel.add(new Option(g,g)));Object.keys(MET).forEach(k=>metSel.add(new Option(MET[k].l,k)));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const charts={};function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg)}
+const TOTAL=D.reduce((a,r)=>a+r.p,0);
+
+function render(){
+  const g=grpSel.value,m=metSel.value;
+  const rows=D.filter(r=>!g||r.g===g).sort((a,b)=>b[m]-a[m]);
+  const C={blue:css('--blue'),teal:css('--teal'),purple:css('--purple'),orange:css('--orange'),red:css('--red'),green:css('--green')};
+  const gc={'Non-communicable':C.blue,'Sensory/Neuro/Mental':C.purple,'Infectious':C.orange};
+  Chart.defaults.font.family='"IBM Plex Sans", Arial, sans-serif';Chart.defaults.color=css('--muted');Chart.defaults.borderColor=css('--grid');
+  const grid={color:css('--grid')},base={responsive:true,maintainAspectRatio:false},hb={...base,indexAxis:'y',plugins:{legend:{display:false}}};
+  const pcT={ticks:{callback:v=>v+'%'},grid};
+
+  // KPIs
+  const top=rows[0],comb=rows.reduce((a,r)=>a+r.p,0);
+  const k=[['Older adults sampled','21,925'],['Conditions shown',String(rows.length)],['Most common',top.n],['Top prevalence',top.p.toFixed(1)+'%'],['Combined prevalence',comb.toFixed(1)+'%'],['With 2+ conditions','6.9%']];
+  k.forEach((x,i)=>{kp[i].children[0].textContent=x[0];kp[i].children[1].textContent=x[1];kp[i].children[1].style.fontSize=(i===2&&x[1].length>12)?'20px':''});
+  $('filterNote').textContent=g?`Showing ${rows.length} conditions in ${g}`:'Showing all 10 conditions';
+  $('tMain').textContent=MET[m].t;
+
+  mk('cMain',{type:'bar',data:{labels:rows.map(r=>r.n),datasets:[{label:MET[m].l,data:rows.map(r=>r[m]),backgroundColor:rows.map(r=>gc[r.g])}]},
+    options:{...base,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:MET[m].f},grid}}}});
+  mk('cGrp',{type:'doughnut',data:{labels:GROUPS,datasets:[{data:[25.7,6.8,1.1],backgroundColor:[C.blue,C.purple,C.orange],borderColor:css('--card')}]},
+    options:{...base,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+'%'}}}}});
+  mk('cCI',{type:'bar',data:{labels:rows.map(r=>r.n),datasets:[{label:'95% CI',data:rows.map(r=>[r.lo,r.hi]),backgroundColor:rows.map(r=>gc[r.g]),barPercentage:.5}]},
+    options:{...hb,scales:{x:{...pcT,min:0},y:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Range: '+c.raw[0]+'% to '+c.raw[1]+'%'}}}}});
+  const sh=rows.map(r=>+(r.p/TOTAL*100).toFixed(1));
+  mk('cShare',{type:'bar',data:{labels:rows.map(r=>r.n),datasets:[{label:'Share',data:sh,backgroundColor:rows.map(r=>gc[r.g])}]},options:{...hb,scales:{x:pcT}}});
+  mk('cCom',{type:'doughnut',data:{labels:['No comorbidity','Comorbidity'],datasets:[{data:[93.1,6.9],backgroundColor:[C.teal,C.red],borderColor:css('--card')}]},
+    options:{...base,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+'%'}}}}});
+  mk('cN',{type:'bar',data:{labels:rows.map(r=>r.n),datasets:[{label:'People',data:rows.map(r=>r.w),backgroundColor:C.teal}]},options:{...hb,scales:{x:{ticks:{callback:v=>v.toLocaleString('en-US')},grid}}}});
+  const tb=rows.filter(r=>r.n!=='Tuberculosis'),tbv=tb.map(r=>+(r.p/0.9).toFixed(1));
+  mk('cTB',{type:'bar',data:{labels:tb.map(r=>r.n),datasets:[{label:'Times TB',data:tbv,backgroundColor:tbv.map(v=>v<1?C.red:C.purple)}]},options:{...hb,scales:{x:{ticks:{callback:v=>v+'×'},grid}}}});
+
+  $('tbl').innerHTML='<tr><th>Condition</th><th>Group</th><th>With</th><th>Without</th><th>Per 1,000</th><th>% (weighted)</th><th>95% CI</th></tr>'+
+   rows.map(r=>`<tr><td>${r.n}</td><td>${r.g}</td><td>${r.w.toLocaleString('en-US')}</td><td>${r.wo.toLocaleString('en-US')}</td><td>${r.k}</td><td>${r.p.toFixed(1)}%</td><td>${r.lo.toFixed(1)} – ${r.hi.toFixed(1)}</td></tr>`).join('');
+}
+$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';render()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',render);
+grpSel.onchange=metSel.onchange=render;render();
+</script></body></html>
